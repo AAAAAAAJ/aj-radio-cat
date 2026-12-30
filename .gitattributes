@@ -1,0 +1,5 @@
+# Keep upstream license files verbatim, including their original line endings.
+Resources/TagFonts/*/OFL.txt -text -whitespace
+*.ttf binary
+*.icns binary
+*.png binary

@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+dist/
+*.xcuserstate
+.env*
+*.mp3
+*.m4a
+*.wav
+*.lrc
+*.aiff
+*.aac
+*.flac
+*.log

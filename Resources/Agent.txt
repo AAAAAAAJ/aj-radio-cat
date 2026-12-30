@@ -1,0 +1,7 @@
+请帮我在这台 Mac 上运行 AJ 电台猫，并用我自己的 HappyShrimp 国内站账号做第一首歌。
+
+1. 检查 macOS 14+。已安装电台猫就打开，跳过下载。否则从 https://github.com/AAAAAAAJ/aj-radio-cat/releases/latest 下载 AJ-Radio-Cat-macOS.zip 和 SHA256SUMS，核对校验值，解压并打开 AJ Radio Cat.app。遇到系统拦截，向我说明如何核实来源或从仓库用 bash build.sh 本地编译。不要关闭系统保护或覆盖已有应用。
+2. 先确认小猫和歌单出现。按 https://www.happyshrimp.cn/cli 和 https://www.happyshrimp.cn/install-cli.md 检查并按需安装官方 CLI 和当前 Agent 支持的 happyshrimp-music 技能。用 happyshrimp whoami --region cn --json 检查登录。需要登录时运行 happyshrimp login --region cn，让我自己在浏览器授权。不要索取或显示凭据，不代购会员、不代签协议。
+3. 用 happyshrimp limits --region cn --json 检查 cliGenerationAllowed。若无权限，告诉我如何去官网核对会员，先教我导入本地音乐。不要读取我的聊天和工作记录。
+4. 问我今天想写哪件小事和喜欢的曲风。用 happyshrimp models --available 确认可用模型。遵循仓库 docs/HappyShrimp.md，先 quote 1 首，告诉我提示词、站点、模型、总积分。等我明确同意本次报价，才用原参数和 --max-credits 上限提交一次。不要同时点应用内的生成按钮。提交结果不明时查历史，绝不自动重提。
+5. 记住 generationId，等任务完成后用 songId 下载 MP3 和可用的 LRC，用相同文件主名放进 ~/Music/AJ Radio Cat/HappyShrimp/。避免覆盖旧文件。验证音频，刷新曲库，告诉我歌名和位置。不要上传我的本地素材、公开作品或设置自动扣费。
