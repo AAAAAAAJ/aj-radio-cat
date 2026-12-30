@@ -104,7 +104,7 @@ struct HappyShrimp {
         throw MusicError("下载未完成，请稍后再取回。")
     }
 
-    func collect(_ id: String, into folder: URL) throws -> URL {
+    func collect(_ id: String, into folder: URL, day: String = "") throws -> URL {
         let task = try call(["task", id, "--wait", "--timeout", "480"])
         guard let song = (task["songs"] as? [JSON])?.first(where: { $0["status"] as? String == "COMPLETED" }),
             let songID = song["songId"] as? String, !songID.isEmpty
@@ -123,6 +123,9 @@ struct HappyShrimp {
             name.trimmingCharacters(
                 in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))
             ).prefix(45))
-        return try importTrack(audio, into: folder, title: safe.isEmpty ? "今日单曲" : safe, lyrics: lyric)
+        let prefix =
+            day.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) == nil ? "" : day + " "
+        return try importTrack(
+            audio, into: folder, title: prefix + (safe.isEmpty ? "今日单曲" : safe), lyrics: lyric)
     }
 }

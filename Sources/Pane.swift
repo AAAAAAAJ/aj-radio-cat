@@ -226,6 +226,19 @@ struct Pane: View {
                     }
                 }.frame(maxHeight: .infinity)
             }
+            HStack(spacing: 8) {
+                Button(action: { r.today() }) {
+                    Text("每天一首歌").font(typo(12, .bold)).padding(.horizontal, 11).frame(height: 29)
+                        .background(Capsule().fill(c(0xFCE1A3))).foregroundStyle(c(0x614321))
+                }.buttonStyle(.plain).disabled(r.busy)
+                Button("复制提示词") { r.copyDaily() }.buttonStyle(.plain).font(typo(12, .semibold))
+                    .foregroundStyle(green)
+                Spacer(minLength: 0)
+                Toggle("每天 22:30 提醒", isOn: $r.remind).toggleStyle(.checkbox).font(typo(11)).controlSize(
+                    .small
+                )
+                .help("仅在应用运行时提醒，不会自动提交")
+            }.padding(.top, 7)
             Divider().padding(.vertical, 9)
             HStack(spacing: 8) {
                 Icon("questionmark.circle", "HappyShrimp 教程", 19, green) { NSWorkspace.shared.open(guideURL) }

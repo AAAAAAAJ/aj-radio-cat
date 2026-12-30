@@ -6,6 +6,21 @@ extension Desk {
     // Silent fixture for off-line testing. Nothing is added to a real library.
     func testLibrary() throws {
         precondition(testSuite != nil)
+        let now = DailySong.calendar.date(
+            from: DateComponents(year: 2026, month: 12, day: 30, hour: 22, minute: 30))!
+        let next = DailySong.calendar.date(byAdding: .day, value: 1, to: now)!
+        precondition(!radio.due(now) && DailySong.styles.count == 14)
+        radio.remind = true
+        precondition(
+            radio.due(now) && !radio.due(now.addingTimeInterval(-60))
+                && DailySong.style(now) != DailySong.style(next))
+        defaults.set(DailySong.key(now), forKey: "daily.reminder")
+        precondition(!radio.due(now) && radio.due(next))
+        radio.pending = "mock"
+        precondition(!radio.due(next))
+        radio.pending = nil
+        radio.remind = false
+        print("DAILY PASS: opt-in, time, rollover, style, pending suppression")
         radio.rescan()
         precondition(radio.all.isEmpty && radio.current == nil)
         if CommandLine.arguments.contains("--qa-previews") { try preview("welcome") }
@@ -71,7 +86,8 @@ extension Desk {
         defaults.set(taskID, forKey: "pendingTask")
         let restarted = Radio()
         precondition(restarted.pending == taskID)
-        let downloaded = try mock.collect(restarted.pending!, into: generated)
+        let downloaded = try mock.collect(restarted.pending!, into: generated, day: DailySong.key(now))
+        precondition(downloaded.lastPathComponent.hasPrefix(DailySong.key(now) + " "))
         precondition(downloaded.deletingLastPathComponent().path == generated.path)
         precondition(requests.filter { $0.first == "generate" }.count == 1)
         radio.rescan()

@@ -13,7 +13,7 @@ app="$stage/AJ Radio Cat.app"
 resources="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$resources"
 cp Resources/Info.plist "$app/Contents/"
-cp Resources/Radio.icns Resources/Agent.txt LICENSE "$resources/"
+cp Resources/Radio.icns Resources/Agent.txt Resources/Daily.txt Resources/Styles.txt LICENSE "$resources/"
 for dir in Kittens TagFonts; do
   /usr/bin/ditto --norsrc --noextattr "Resources/$dir" "$resources/$dir"
 done

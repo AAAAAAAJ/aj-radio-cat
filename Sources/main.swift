@@ -544,6 +544,9 @@ class Desk: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.addItem(.separator())
         add("HappyShrimp · " + radio.actionTitle, 6, false, !radio.busy)
         if radio.pending != nil { add("查看或清除任务编号…", 24, false, !radio.busy) }
+        add("每天一首歌…", 26, false, !radio.busy)
+        add("每天 22:30 提醒", 27, radio.remind)
+        add("复制每日写歌提示词", 28)
         add("复制给 Agent", 22)
         add("开通 HappyShrimp CLI", 23)
         add("制歌教程与常见问题", 25)
@@ -592,6 +595,11 @@ class Desk: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case 6:
             showPane()
             radio.requestSong()
+        case 26:
+            showPane()
+            radio.today()
+        case 27: radio.remind.toggle()
+        case 28: radio.copyDaily()
         case 22: radio.copyGuide()
         case 23: NSWorkspace.shared.open(cliURL)
         case 24: radio.forgetTask()

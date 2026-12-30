@@ -71,6 +71,9 @@ class Radio: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published var busy = false
     @Published var warning = ""
     @Published var activity = ""
+    @Published var remind = defaults.bool(forKey: "daily.enabled") {
+        didSet { defaults.set(remind, forKey: "daily.enabled") }
+    }
     @Published var fresh = false
     @Published var pending = defaults.string(forKey: "pendingTask")
     @Published var unclear = defaults.bool(forKey: "unclear")
@@ -109,7 +112,10 @@ class Radio: NSObject, ObservableObject, AVAudioPlayerDelegate {
         artCache.countLimit = 44
         rescan()
         update = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { [weak self] _ in self?.tick() }
-        reload = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in self?.rescan() }
+        reload = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+            self?.rescan()
+            self?.checkReminder()
+        }
     }
     func rescan() {
         do {

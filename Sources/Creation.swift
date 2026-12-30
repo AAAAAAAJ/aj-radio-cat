@@ -81,6 +81,9 @@ extension Radio {
             notice("请调整灵感", "请填写 1 至 280 字的描述，避免以短横线开头。")
             return
         }
+        beginQuote(client, prompt, day: "")
+    }
+    func beginQuote(_ client: HappyShrimp, _ prompt: String, day: String) {
         runJob("正在核对会员和报价…", { try client.quote(prompt) }) { quote in
             let confirm = NSAlert()
             confirm.messageText = "生成 1 首，最多用 \(quote.credits) 积分"
@@ -90,10 +93,12 @@ extension Radio {
             NSApp.activate(ignoringOtherApps: true)
             guard confirm.runModal() == .alertSecondButtonReturn else { return }
             // Persist before sending so a crash or ambiguous reply cannot trigger a retry.
+            defaults.set(day, forKey: "daily.inFlight")
             self.setUnclear(true)
             self.runJob("正在提交这首歌…", { try client.submit(quote) }) { id in
                 self.pending = id
                 defaults.set(id, forKey: "pendingTask")
+                if !day.isEmpty { defaults.set(day, forKey: "daily.written") }
                 self.setUnclear(false)
                 self.collect(client, id)
             }
@@ -121,7 +126,8 @@ extension Radio {
         }
     }
     private func collect(_ client: HappyShrimp, _ id: String) {
-        runJob("正在等成品，稍后也能取回…", { try client.collect(id, into: generated) }) { url in
+        let day = defaults.string(forKey: "daily.inFlight") ?? ""
+        runJob("正在等成品，稍后也能取回…", { try client.collect(id, into: generated, day: day) }) { url in
             self.pending = nil
             defaults.removeObject(forKey: "pendingTask")
             self.filter = 0
