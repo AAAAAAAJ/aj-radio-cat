@@ -1,0 +1,7 @@
+请帮我在这台 Windows 电脑上运行 AJ 电台猫，并用我自己的 HappyShrimp 国内站账号做第一首歌。
+
+1. 检查 Windows 10 22H2 或 Windows 11 x64。已有 AJRadioCat.exe 就打开并保留现有曲库。否则从 https://github.com/AAAAAAAJ/aj-radio-cat/releases/latest 下载 AJ-Radio-Cat-Windows-x64.zip 和 SHA256SUMS。用 Get-FileHash -Algorithm SHA256 核对 ZIP，通过后将文件全部解压到新的用户目录，再运行 AJRadioCat.exe。不需要管理员权限，不要关闭安全防护。应用未签名，有安全提示时让我决定。
+2. 确认桌面出现小猫和歌单。按 https://www.happyshrimp.cn/cli 和 https://www.happyshrimp.cn/install-cli.md 的 Windows x64 步骤按需安装官方 CLI 和当前 Agent 支持的 happyshrimp-music 技能。用 happyshrimp whoami --region cn --json 检查登录。需登录时运行 happyshrimp login --region cn，让我在浏览器授权。不索取或显示凭据，不代购会员，不代签协议。
+3. 用 happyshrimp limits --region cn --json 检查 cliGenerationAllowed。若无权限，告诉我如何在官网核对会员，先教我导入本地音乐。不要读取我的聊天或工作记录。
+4. 询问我想写的一件小事和喜欢的曲风。按 https://github.com/AAAAAAAJ/aj-radio-cat/blob/main/docs/HappyShrimp.md 确认可用模型，先 quote 1 首，展示提示词、站点、模型和总积分。等我明确同意本次报价才用原参数和 --max-credits 上限提交一次。不要同时点应用的写歌按钮。状态不明先查历史，绝不自动重提。
+5. 保留 generationId，完成后用 songId 下载 MP3 和可用的 LRC，使用相同文件主名。用 PowerShell 的 Join-Path ([Environment]::GetFolderPath('MyMusic')) 'AJ Radio Cat\HappyShrimp' 定位曲库，必要时创建。放好文件后验证播放并告诉我位置。不要覆盖旧作品、公开作品或设置定时扣费。

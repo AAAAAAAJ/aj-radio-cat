@@ -11,3 +11,7 @@ dist/
 *.aac
 *.flac
 *.log
+Windows/bin/
+Windows/obj/
+Windows/.vs/
+*.user
