@@ -30,7 +30,7 @@ namespace RadioCat
             {
                 w.Write("RIFF".ToCharArray());w.Write(36+48000);w.Write("WAVEfmt ".ToCharArray());
                 w.Write(16);w.Write((short)1);w.Write((short)1);w.Write(8000);w.Write(16000);
-                w.Write((short)2);w.Write((short)16);w.Write("data".ToCharArray());w.Write(48000);w.Write(new byte[48000]);
+                w.Write((short)2);w.Write((short)16);w.Write("data".ToCharArray());w.Write(48000);var impulse=new byte[48000];impulse[1601]=90;w.Write(impulse);
             }
         }
         internal static int SelfTest(Application app)
@@ -42,7 +42,7 @@ namespace RadioCat
             try
             {
                 var library=new Library(temp,temp);
-                var ui=new Player(library);
+                var ui=new Player(library,true);
                 ui.Launch(true);
                 app.Dispatcher.BeginInvoke(new Action(async ()=>{
                     try
@@ -61,12 +61,18 @@ namespace RadioCat
                         ui.ImportFiles(new[]{wave});
                         Require(ui.songs.Count==1 && ui.current.Lines.Count==2 && ui.current.Chorus==1,"local lyrics");
                         ui.Like(ui.current);
-                        for(int i=0;i<25 && !ui.ready;i++)await Task.Delay(120);
-                        if(ui.ready){
-                            ui.audio.Volume=0;ui.Toggle();await Task.Delay(750);
-                            note("Media playback advanced (ms): "+ui.audio.Position.TotalMilliseconds);
-                            if(ui.playing)ui.Toggle();
-                        }else note("Windows media backend unavailable on this runner; no playback assertion.");
+                        Require(ui.ready,"portable WAV decoder failed");
+                        ui.Toggle();
+                        float peak=ui.audio.Render(75);
+                        Require(peak>.01 && ui.audio.Position.TotalMilliseconds>600,"WAV PCM did not advance");
+                        ui.Toggle();
+                        var held=ui.audio.Position;
+                        ui.audio.Render(10);
+                        Require(held==ui.audio.Position,"pause");
+                        ui.audio.Position=TimeSpan.FromSeconds(1.25);
+                        ui.Toggle();ui.audio.Render(10);ui.Toggle();ui.Tick();
+                        Require(ui.audio.Position.TotalMilliseconds>1200 && ui.Line.Text=="你拍爪子，我来合声","seek and sync");
+                        note("PASS  Windows audio engine (offline PCM): WAV, impulse peak "+peak+", playback, pause, seek, synchronized lyrics.");
                         string duplicate=library.Import(wave);
                         Require(duplicate!=ui.current.FileName && File.Exists(wave),"non-destructive import");
                         File.Delete(duplicate);
@@ -112,6 +118,12 @@ namespace RadioCat
                         Require(!restarted.Prefs.Due(day.AddDays(1)),"pending task suppression");
                         string mp3=mock.Collect(restarted,restarted.Prefs.Task,restarted.Prefs.TaskDay);
                         Require(submits==1 && restarted.HasDay(p.TaskDay) && File.Exists(Path.ChangeExtension(mp3,".lrc")),"daily import");
+                        var audioTest=new AudioPlayer(true);
+                        audioTest.Open(new Uri(mp3));
+                        audioTest.Play();audioTest.Render(60);
+                        Require(audioTest.Position.TotalMilliseconds>400,"MP3 not decoded");
+                        note("PASS  MP3 decoder advanced "+audioTest.Position.TotalMilliseconds+" ms in offline playback.");
+                        audioTest.Close();
                         p.Task="";p.TaskDay="";p.Remind=false;ui.RefreshSongs();
                         await Task.Delay(200);Capture(ui,Path.Combine(qa,"player.png"));
                         note("PASS  22:30 reminder, rollover, duplicate suppression, mocked quote, cap, restart, MP3/LRC collection.");

@@ -22,7 +22,8 @@ namespace RadioCat
         readonly DispatcherTimer clock = new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(250)};
         List<Song> songs=new List<Song>();
         Song current;
-        MediaPlayer audio;
+        AudioPlayer audio;
+        readonly bool testAudio;
         bool playing, busy, seeking, updating, ready, autoPlay, dialog;
         int filter, queue, ticks;
         readonly Random random=new Random();
@@ -37,9 +38,9 @@ namespace RadioCat
             try {Clipboard.SetText(Assets.Read(name));Tell("已复制，粘贴给你的 Agent");}
             catch {Alert("剪贴板暂时不可用，请稍后再试。");}
         }
-        internal Player(Library storage)
+        internal Player(Library storage,bool offline=false)
         {
-            library=storage;prefs=storage.Prefs;
+            testAudio=offline;library=storage;prefs=storage.Prefs;
             InitializeComponent();
             Topmost=prefs.Pinned;
             cat=new Pet(this,prefs);
@@ -145,7 +146,7 @@ namespace RadioCat
         void Choose()
         {
             if(!IsVisible)ShowPanel();
-            var picker=new Microsoft.Win32.OpenFileDialog{Multiselect=true,Title="导入音乐，保留原件",Filter="音乐|*.mp3;*.m4a;*.wav;*.wma;*.aac"};
+            var picker=new Microsoft.Win32.OpenFileDialog{Multiselect=true,Title="导入音乐，保留原件",Filter="音乐|*.mp3;*.m4a;*.wav;*.flac;*.wma;*.aac"};
             if(picker.ShowDialog(this)!=true)return;
             ImportFiles(picker.FileNames);
         }
@@ -197,7 +198,7 @@ namespace RadioCat
                 var row=new DockPanel {Margin=new Thickness(0,2,0,2)};
                 var heart=new Button {Content=prefs.Favorites.Contains(song.Id)?"♥":"♡",Foreground=Color("#DD542C"),FontSize=17};
                 heart.Click+=(_,__)=>Like(song);DockPanel.SetDock(heart,Dock.Right);row.Children.Add(heart);
-                var caption=new TextBlock {Text=(current==song?"▶  ":(n+1).ToString("00")+"   ")+song.Title,TextTrimming=TextTrimming.CharacterEllipsis,
+                var caption=new TextBlock {Text=(current?.Id==song.Id?"▶  ":(n+1).ToString("00")+"   ")+song.Title,TextTrimming=TextTrimming.CharacterEllipsis,
                     MaxWidth=235,FontSize=13,Foreground=Color("#184F43")};
                 var b=new Button {Content=caption,ToolTip=song.Title+"  ·  "+song.Format,Padding=new Thickness(8,6,8,6)};
                 b.HorizontalAlignment=HorizontalAlignment.Left;
@@ -227,7 +228,7 @@ namespace RadioCat
             audio?.Close();audio=null;current=song;prefs.Last=song.Id;
             ready=playing=false;autoPlay=start;
             Details();UpdateButtons();RenderRows();
-            var player=new MediaPlayer { Volume=prefs.Volume };audio=player;
+            var player=new AudioPlayer(testAudio) { Volume=prefs.Volume };audio=player;
             player.MediaOpened+=(_,__)=>{
                 if(audio!=player)return;
                 ready=true; Seek.Maximum=player.NaturalDuration.HasTimeSpan?Math.Max(.01,player.NaturalDuration.TimeSpan.TotalSeconds):1;
@@ -237,7 +238,7 @@ namespace RadioCat
             };
             player.MediaFailed+=(_,__)=>{if(player==audio){ready=playing=autoPlay=false;UpdateButtons();Tell("播放失败，请检查格式和系统媒体组件");}};
             player.MediaEnded+=(_,__)=>{if(player==audio){if(prefs.Mode==2){player.Position=TimeSpan.Zero;player.Play();}else Step(1);}};
-            try{player.Open(new Uri(song.FileName,UriKind.Absolute));}catch{Tell("无法播放，请检查音频文件");}
+            try{player.Open(new Uri(song.FileName,UriKind.Absolute));}catch(DllNotFoundException){Tell("请完整解压，确保 AJAudio.dll 在程序旁边");}catch{Tell("无法播放，请检查音频文件");}
         }
         internal void Toggle()
         {
@@ -268,6 +269,12 @@ namespace RadioCat
         void Tick()
         {
             if(!ready || current==null)return;
+            if(playing && audio.Ended)
+            {
+                if(prefs.Mode==2){audio.Position=TimeSpan.Zero;audio.Play();}
+                else Step(1);
+                return;
+            }
             double seconds=audio.Position.TotalSeconds;
             if(!seeking){updating=true;Seek.Value=seconds;updating=false;}
             Elapsed.Text=Time(seconds);

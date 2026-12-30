@@ -76,7 +76,7 @@ namespace RadioCat
     {
         public readonly string Root, Made, Settings;
         public Preferences Prefs;
-        public static readonly string[] Audio = {".mp3",".wav",".m4a",".wma",".aac"};
+        public static readonly string[] Audio = {".mp3",".wav",".m4a",".wma",".aac",".flac"};
         static readonly string[] Extras = {".lrc",".jpg",".jpeg",".png"};
         public Library(string music, string appData)
         {
