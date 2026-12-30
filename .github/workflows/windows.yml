@@ -1,0 +1,29 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Windows/**'
+      - 'Resources/Kittens/**'
+      - 'Scripts/windows.ps1'
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, unpack and test the Windows executable
+        shell: pwsh
+        run: ./Scripts/windows.ps1
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Windows-portable
+          path: |
+            dist/AJ-Radio-Cat-Windows-x64.zip
+            dist/windows-qa/
+          if-no-files-found: error
+          retention-days: 7
